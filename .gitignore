@@ -1,0 +1,4 @@
+node_modules/
+tools/preview.js
+__pycache__/
+_shots/
