@@ -3,3 +3,4 @@ tools/preview.js
 __pycache__/
 _shots/
 tools/props.js
+tools/rooms.js

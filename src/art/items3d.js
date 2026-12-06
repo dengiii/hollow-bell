@@ -365,6 +365,7 @@ export function buildItem(id) {
     const c = geo.boundingBox.getCenter(new THREE.Vector3());
     geo.translate(-c.x, -c.y, -c.z);
     geo.computeBoundingBox(); geo.computeBoundingSphere();
+    geo.userData.shared = true;
     geoCache.set(id, geo);
   }
   const g = new THREE.Group();

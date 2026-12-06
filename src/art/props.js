@@ -8,11 +8,13 @@ import { Part, loft, tube, loop, spike, ellipsoid, assemble } from './loft.js';
 import { surface, signTexture, windowTexture, clockTexture, paperTexture, makeCanvas, canvasTexture, stain, speckle } from './textures.js';
 import { rng, TAU } from '../core/util.js';
 
+export { spike };
+
 // ------------------------------------------------------------------ materials
 const SURF = {
   wood: ['wood', 0x6a4226, 1.1], darkwood: ['wood', 0x3c2416, 1.1], oak: ['wood', 0x8c6638, 1.1], planks: ['planks', 0x594028, 0.55], panel: ['panel', 0x4c2e1c, 0.8],
   marble: ['marble', 0xb9ae9a, 0.55, { plain: true }], marbleDark: ['marble', 0x5c544a, 0.6, { plain: true }], marbleFloor: ['marble', 0xb9ae9a, 0.28], stone: ['stone', 0x77736a, 0.45], concrete: ['concrete', 0x66635c, 0.42],
-  plaster: ['plaster', 0x938a76, 0.4], plasterGreen: ['plaster', 0x65715f, 0.4], plasterBlue: ['plaster', 0x586470, 0.4], wallpaper: ['wallpaper', 0x4a5a48, 0.65], wallpaperRed: ['wallpaper', 0x5c2a28, 0.65],
+  plaster: ['plaster', 0x938a76, 0.4], plasterGreen: ['plaster', 0x65715f, 0.4], plasterBlue: ['plaster', 0x586470, 0.4], wallpaper: ['wallpaper', 0x4a5a48, 0.65], wallpaperRed: ['wallpaper', 0x54302c, 0.65],
   brick: ['brick', 0x6c4232, 0.55], carpet: ['carpet', 0x5a2222, 0.4], carpetGreen: ['carpet', 0x2c4434, 0.4], tiles: ['tiles', 0x93a29a, 0.7], tilesDark: ['tiles', 0x4c5654, 0.7], asphalt: ['asphalt', 0x34363a, 0.3],
   metal: ['metal', 0x6a6e70, 0.9, { rust: 0.2 }], greenmetal: ['metal', 0x47584a, 0.9, { rust: 0.17 }], bluemetal: ['metal', 0x3a4656, 0.9, { rust: 0.15 }], rustmetal: ['metal', 0x6e4c34, 0.8, { rust: 1 }], darkmetal: ['metal', 0x2b2e31, 0.9, { rust: 0.12 }], rivets: ['metal', 0x50504c, 0.7, { rivets: true, rust: 0.55 }],
   fabric: ['fabric', 0x5c2f2a, 1.4], fabricGreen: ['fabric', 0x3a4c3a, 1.4], fabricGray: ['fabric', 0x5a5c60, 1.4], leather: ['leather', 0x4a2a1c, 1.2], leatherBlack: ['leather', 0x1c1a1a, 1.2],
@@ -21,6 +23,8 @@ const PLAIN = {
   brass: [0xb08c42, 60], gold: [0xd0ac52, 70], steel: [0xa0a8ae, 55], chrome: [0xc8d0d6, 90], black: [0x121213, 12], rubber: [0x161616, 4], white: [0xd6d4cb, 20], cream: [0xcabf9c, 12], red: [0x8e1e18, 30], darkred: [0x4c100e, 16],
   green: [0x2e5a3a, 24], blue: [0x24407a, 28], navy: [0x1a2438, 20], yellow: [0xc4a018, 24], paintWhite: [0xb8bcb6, 40], ambulance: [0xcfd0c8, 55], bronze: [0x6c5634, 45], iron: [0x2c2a28, 24], copper: [0x9a5a38, 55], bone: [0xc8bc98, 8],
 };
+/** World units to texture repeats for a named surface. */
+export const texScale = (name) => SURF[name]?.[2] ?? 1;
 const matCache = new Map();
 export function mat(name) {
   let m = matCache.get(name);
@@ -854,4 +858,32 @@ export function portrait(seed = 1, w = 0.8, h = 1.05) {
   for (const s of [-1, 1]) k.add('bronze', box((s * w) / 2, 0, 0.03, 0.09, h + 0.09, 0.06, { b: 0.028 }), box(0, (s * h) / 2, 0.03, w + 0.09, 0.09, 0.06, { b: 0.028 })).add('gold', box((s * (w - 0.1)) / 2, 0, 0.035, 0.016, h - 0.1, 0.025), box(0, (s * (h - 0.1)) / 2, 0.035, w - 0.1, 0.016, 0.025));
   for (const x of [-w / 2, w / 2]) for (const y of [-h / 2, h / 2]) k.add('gold', ball(x, y, 0.06, 0.042, { rz: 0.025 }));
   return k.build({ cast: false });
+}
+
+export function sconce(on = true) {
+  const k = new Kit();
+  k.add('bronze', box(0, 0, 0.02, 0.14, 0.3, 0.035, { b: 0.015 }), pipe([[0, -0.05, 0.04], [0, -0.11, 0.14], [0, -0.04, 0.19]], 0.012, { sub: 3 }), lathe(0, 0.19, [[-0.045, 0.02], [-0.02, 0.055], [-0.012, 0.03]], { seg: 10 }));
+  k.add(on ? 'glowWarm' : 'glassDirty', lathe(0, 0.19, [[-0.015, 0.032], [0.05, 0.062], [0.14, 0.05], [0.17, 0.02]], { seg: 10 }));
+  return k.build({ cast: false });
+}
+
+/** Hanging civic banner with the bell device. */
+export function banner(w = 0.9, h = 2.8, color = 0x5a1c18) {
+  const c = makeCanvas(128, 384), g = c.getContext('2d'), R = rng(61);
+  g.fillStyle = `#${color.toString(16).padStart(6, '0')}`; g.fillRect(0, 0, 128, 384);
+  g.strokeStyle = '#b09050'; g.lineWidth = 6; g.strokeRect(9, 9, 110, 366);
+  g.fillStyle = '#c0a060';
+  g.beginPath(); g.moveTo(34, 168); g.quadraticCurveTo(46, 160, 47, 128); g.quadraticCurveTo(48, 96, 64, 96); g.quadraticCurveTo(80, 96, 81, 128); g.quadraticCurveTo(82, 160, 94, 168); g.closePath(); g.fill();
+  g.fillRect(60, 84, 8, 14); g.beginPath(); g.arc(64, 178, 8, 0, TAU); g.fill();
+  g.font = 'bold 17px Georgia'; g.textAlign = 'center'; g.fillText('PORT', 64, 220); g.fillText('CALDER', 64, 242); g.font = '13px Georgia'; g.fillText('M·DCCC·LXXI', 64, 270);
+  for (let i = 0; i < 10; i++) stain(g, R() * 128, R() * 384, 14 + R() * 40, 0x100806, 0.35, R);
+  const geo = new THREE.PlaneGeometry(w, h, 12, 24), p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); const t = 0.5 - y / h; p.setZ(i, Math.sin((x / w) * 14 + y * 0.8) * 0.045 * t + 0.02); if (y < -h / 2 + 0.01) p.setY(i, y - (1 - Math.abs(x / w) * 2) * 0.22); }
+  geo.computeVertexNormals();
+  const group = new THREE.Group();
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: canvasTexture(c, { wrap: false }), side: THREE.DoubleSide }));
+  m.receiveShadow = true; group.add(m);
+  const k = new Kit(); k.add('brass', rod([-w / 2 - 0.1, h / 2 + 0.02, 0.03], [w / 2 + 0.1, h / 2 + 0.02, 0.03], 0.022), ball(-w / 2 - 0.12, h / 2 + 0.02, 0.03, 0.042), ball(w / 2 + 0.12, h / 2 + 0.02, 0.03, 0.042));
+  group.add(k.build({ cast: false }));
+  return group;
 }
