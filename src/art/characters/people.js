@@ -1,5 +1,6 @@
 // The cast: costume, face and accessory sculpting for every human (and formerly
 // human) character. All designs are original to this project.
+import { instanceModel } from '../rig.js';
 import { buildHumanoid, paintFace, stitch, pocket, SW, swatch, ATLAS } from './humanoid.js';
 import { loft, tube, slab, loop, ellipsoid, Part } from '../loft.js';
 import { css, shade, blood, stain } from '../textures.js';
@@ -323,4 +324,17 @@ export function buildHollow(kind = 'clerk', seed = 1) {
   const model = buildHumanoid(merged);
   model.kind = kind;
   return model;
+}
+
+// Building a body paints a fresh texture atlas, so each look is built once and
+// then instanced. Two variants per kind keep video memory modest on phones.
+const templates = new Map();
+export function cachedModel(key, build) {
+  if (!templates.has(key)) templates.set(key, build());
+  return instanceModel(templates.get(key));
+}
+export function hollowInstance(kind, seed) {
+  if (kind === 'dunne') return cachedModel('dunneZ', () => buildDunne(true));
+  const v = Math.abs(seed | 0) % 2;
+  return cachedModel(`${kind}:${v}`, () => buildHollow(kind, 3 + v * 8 + HOLLOW_KINDS.indexOf(kind)));
 }

@@ -19,6 +19,7 @@ function basis(dir, hint, out) {
 export class Rig {
   /** defs: [name, parent|null, [x,y,z] rest position in model space] (parents first) */
   constructor(defs, chains = {}) {
+    this.defs = defs; this.chainDefs = chains;
     this.names = defs.map((d) => d[0]);
     this.index = Object.fromEntries(this.names.map((n, i) => [n, i]));
     this.parent = defs.map((d) => (d[1] ? this.index[d[1]] : -1));
@@ -86,6 +87,18 @@ export class Rig {
     mesh.frustumCulled = false;
     return mesh;
   }
+}
+
+/** A second body sharing a template's geometry and textures, with its own skeleton. */
+export function instanceModel(template) {
+  const rig = new Rig(template.rig.defs, template.rig.chainDefs);
+  template.mesh.geometry.userData.shared = true;
+  const mesh = rig.skin(template.mesh.geometry, template.mesh.material);
+  mesh.receiveShadow = true;
+  const group = new THREE.Group();
+  group.add(mesh);
+  group.scale.copy(template.group.scale);
+  return { ...template, rig, mesh, group };
 }
 
 export class Pose {

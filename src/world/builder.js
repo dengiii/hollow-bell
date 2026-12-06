@@ -7,7 +7,7 @@ import * as P from '../art/props.js';
 import { CollisionWorld } from '../engine/physics.js';
 import { decalMesh, glint } from '../art/fx.js';
 import { buildItem } from '../art/items3d.js';
-import { buildHollow } from '../art/characters/people.js';
+import { hollowInstance } from '../art/characters/people.js';
 import { hollowClips } from '../art/anim/human.js';
 import { Animator } from '../art/rig.js';
 import { clamp, rng } from '../core/util.js';
@@ -259,7 +259,7 @@ export class Room {
 
   /** A body that is only scenery: posed once and baked into the background. */
   corpse(kind, seed, x, z, yaw, { clip = 'corpse', y = 0, pool = 1.4, group = null } = {}) {
-    const model = buildHollow(kind, seed);
+    const model = hollowInstance(kind, seed);
     const anim = new Animator(model.rig, hollowClips(model.rig));
     anim.play(clip, { fade: 0 });
     anim.seek(12);
@@ -291,6 +291,7 @@ export class Room {
 
   dispose() {
     this.scene.traverse((o) => {
+      if (o.isSkinnedMesh) o.skeleton.dispose();
       if (o.isMesh || o.isLine || o.isPoints) { if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose(); }
     });
     this.sunL.shadow.dispose();
