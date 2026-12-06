@@ -154,6 +154,7 @@ export class Magistrate extends Boss {
     this.hp -= dmg;
     if (this.hp <= 0) {
       this.hp = 0;
+      this.game.state.stats.kills++;
       this.setState('collapse', 'collapse', { fade: 0.2 });
       this.game.sfxAt('roar', this.x, this.z, { gain: 1.2 });
       return;
@@ -291,6 +292,7 @@ export class Beast extends Boss {
     this.hp -= dmg;
     if (this.hp <= 0) {
       this.hp = 0;
+      this.game.state.stats.kills++;
       this.setState('death', 'death', { fade: 0.15 });
       this.game.sfxAt('keen', this.x, this.z, { gain: 1.3 });
       return;
@@ -589,6 +591,7 @@ export class Colossus extends Boss {
   s_falter() { this.cool = 99; }
 
   finish() {
+    this.game.state.stats.kills++;
     this.setState('death', 'death', { fade: 0.2 });
     this.params.strikes.fill(-1); this.live = [];
   }

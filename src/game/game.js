@@ -106,10 +106,29 @@ export class Game {
     const loop = (now) => {
       const dt = Math.min(0.05, (now - this.last) / 1000);
       this.last = now;
-      try { this.input.poll(dt); this.update(dt); this.render(dt); } catch (e) { console.error(e); }
+      try { this.input.poll(dt); this.update(dt); this.render(dt); this.watchPerformance(); } catch (e) { console.error(e); }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
+  }
+
+  /** Phones that cannot hold 20 fps at the crisp resolution are moved to the 320x240 mode once. */
+  watchPerformance() {
+    const now = performance.now();
+    if (!this._perf) this._perf = { t0: now, n: 0, sum: 0, done: false, last: now };
+    const p = this._perf;
+    const frame = now - p.last; p.last = now;
+    if (p.done || this.settings.video.resolution !== 'crisp' || frame > 400) return;
+    if (now - p.t0 < 4000) return;           // let shaders compile and rooms build first
+    p.n++; p.sum += frame;
+    if (p.n >= 90) {
+      if (p.sum / p.n > 52) {
+        this.settings.video.resolution = 'authentic';
+        this.applySettings();
+        this.ui.toast('Slow device detected: switched to the 320x240 look. Change it in Options.');
+      }
+      p.done = true;
+    }
   }
 
   // ===================================================================== timers

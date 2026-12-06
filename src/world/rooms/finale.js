@@ -126,6 +126,7 @@ export const belltower = {
     r.entry('council', 3.5, 4.55, -2.35);
     r.interact({ key: 'lever', x: -5.3, z: 2.7, r: 1.0, run: (gm) => gm.script('lever') });
     r.interact({ key: 'hatch', x: 5.0, z: 5.0, r: 0.9, run: (gm) => gm.msg('The stair below is choked with something that is still growing. There is no going back down.') });
+    r.file({ key: 'bellwright', doc: 'bellwright', x: -4.2, y: 0.02, z: 4.3, r: 0.9 });
     r.item({ key: 'ammo', id: 'ammo9', qty: 24, x: -6.1, y: 0.72, z: -4.85, r: 1.15 });
     r.item({ key: 'shells', id: 'shells', qty: 8, x: 6.15, y: 0.57, z: -4.85, r: 1.15 });
     r.item({ key: 'spray', id: 'spray', x: 6.15, y: 0.62, z: 3.7, r: 1.15 });

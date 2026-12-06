@@ -41,7 +41,7 @@ export const SETTINGS_KEY = 'hollowbell.settings';
 export const defaultSettings = () => ({
   video: { resolution: 'crisp', dither: true, scanlines: true, jitter: true, affine: true, grain: true, brightness: 1 },
   audio: { master: 0.85, sfx: 0.9, music: 0.55, voice: 1 },
-  voice: { mode: 'tts', overrides: {}, rate: 1, volume: 1 },
+  voice: { mode: 'tts', overrides: {}, rate: 1, volume: 1, readDocs: true, readNotes: false },
   controls: { vibration: true, touchOpacity: 0.75 },
   subtitles: true,
 });
