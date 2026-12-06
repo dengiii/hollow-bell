@@ -94,7 +94,7 @@ export function surface(kind, color = 0x808080, opt = {}) {
     const seed = R.int(1, 9999);
     switch (kind) {
       case 'marble': {
-        const n = opt.tiles || 4, alt = opt.alt ?? shade(color, -0.55);
+        const n = opt.plain ? 1 : opt.tiles || 4, alt = opt.alt ?? shade(color, -0.55);
         const [ar, ag, ab] = rgb(alt);
         pixels(g, size, size, (u, v) => {
           const tx = Math.floor(u * n), ty = Math.floor(v * n), dark = (tx + ty) % 2 === 1;
@@ -104,11 +104,11 @@ export function surface(kind, color = 0x808080, opt = {}) {
           const base = dark ? [ar, ag, ab] : [cr, cg, cb];
           const vk = dark ? 70 : -55;
           const fx = (u * n) % 1, fy = (v * n) % 1;
-          const grout = fx < 0.012 || fy < 0.012 ? 0.42 : 1;
+          const grout = !opt.plain && (fx < 0.012 || fy < 0.012) ? 0.42 : 1;
           return [clamp((base[0] * m + vein * vk) * grout, 0, 255), clamp((base[1] * m + vein * vk) * grout, 0, 255), clamp((base[2] * m + vein * vk * 0.9) * grout, 0, 255)];
         });
-        for (let i = 0; i <= n; i++) { bg.fillStyle = '#303030'; bg.fillRect((i * size) / n - 1, 0, 3, size); bg.fillRect(0, (i * size) / n - 1, size, 3); }
-        for (let i = 0; i < 9; i++) stain(g, R() * size, R() * size, 20 + R() * 60, 0x14100a, 0.22, R);
+        if (!opt.plain) for (let i = 0; i <= n; i++) { bg.fillStyle = '#303030'; bg.fillRect((i * size) / n - 1, 0, 3, size); bg.fillRect(0, (i * size) / n - 1, size, 3); }
+        for (let i = 0; i < 9; i++) stain(g, R() * size, R() * size, 20 + R() * 60, 0x14100a, opt.plain ? 0.12 : 0.22, R);
         break;
       }
       case 'planks': {
